@@ -16,12 +16,21 @@ from clip_loop.file_dialog import (
     pick_open_file,
     pick_save_file,
 )
-from clip_loop.tui.constants import AUDIO_SECTION_IDS, INVALID_CLASS, VIDEO_SECTION_IDS
+from clip_loop.tui.constants.main_form import (
+    AUDIO_SECTION_IDS,
+    VIDEO_SECTION_IDS,
+)
+from clip_loop.tui.constants.styling import INVALID_CLASS
 from clip_loop.tui.segments import (
     sync_row_custom_visibility,
     sync_video_row_crop,
 )
-from clip_loop.tui.widgets import AudioSegmentRow, FilePickScreen, VideoSegmentRow
+from clip_loop.tui.widgets import (
+    AudioSegmentRow,
+    FilePickScreen,
+    PreviewVideoSegmentRow,
+    VideoSegmentRow,
+)
 
 
 class FormHandlersMixin:
@@ -118,9 +127,54 @@ class FormHandlersMixin:
     def seam_fade_preset_changed(self) -> None:
         self._form.sync_custom_visibility("seam-fade-preset", "seam-fade-custom")
 
+    @on(Select.Changed, "#preview-keep-ratio-preset")
+    def preview_keep_ratio_preset_changed(self) -> None:
+        self._preview_form.sync_crop_options()
+        self._preview_form.sync_custom_visibility(
+            "preview-keep-ratio-preset", "preview-keep-ratio-custom"
+        )
+
+    @on(Select.Changed, "#preview-resolution-preset")
+    def preview_resolution_preset_changed(self) -> None:
+        self._preview_form.sync_resolution_options()
+        self._preview_form.sync_custom_visibility(
+            "preview-resolution-preset", "preview-resolution-custom"
+        )
+
+    @on(Select.Changed, "#preview-trim-preset")
+    def preview_trim_preset_changed(self) -> None:
+        self._preview_form.sync_custom_visibility("preview-trim-preset", "preview-trim-custom")
+
+    @on(Select.Changed, "#preview-speed-preset")
+    def preview_speed_preset_changed(self) -> None:
+        self._preview_form.sync_custom_visibility("preview-speed-preset", "preview-speed-custom")
+
     @on(Select.Changed)
     def segment_select_changed(self, event: Select.Changed) -> None:
         select_id = event.select.id or ""
+        if select_id.startswith("preview-video-seg-"):
+            row = self._segment_row_ancestor(event.select, PreviewVideoSegmentRow)
+            if select_id.endswith("-trim-preset"):
+                sync_row_custom_visibility(
+                    event.select,
+                    f"#{select_id}",
+                    f"#{select_id.replace('-trim-preset', '-trim-custom')}",
+                )
+            elif select_id.endswith("-speed-preset"):
+                sync_row_custom_visibility(
+                    event.select,
+                    f"#{select_id}",
+                    f"#{select_id.replace('-speed-preset', '-speed-custom')}",
+                )
+            elif select_id.endswith("-keep-ratio-preset"):
+                sync_row_custom_visibility(
+                    event.select,
+                    f"#{select_id}",
+                    f"#{select_id.replace('-keep-ratio-preset', '-keep-ratio-custom')}",
+                )
+                if isinstance(row, PreviewVideoSegmentRow):
+                    sync_video_row_crop(row)
+            return
         if not select_id.startswith(("video-seg-", "audio-seg-")):
             return
         row = self._segment_row_ancestor(event.select, VideoSegmentRow)
@@ -165,9 +219,27 @@ class FormHandlersMixin:
             audio=True,
         )
 
+    @on(Button.Pressed, "#preview-browse-input")
+    def preview_browse_input(self) -> None:
+        self._browse_into_input(
+            "#preview-input-path",
+            self._preview_form.browse_start_dir("#preview-input-path"),
+        )
+
+    @on(Button.Pressed, "#preview-browse-output-dir")
+    def preview_browse_output_dir(self) -> None:
+        self._browse_into_input(
+            "#preview-output-dir",
+            self._preview_form.browse_start_dir("#preview-output-dir"),
+        )
+
     @on(Button.Pressed, "#add-video-segment")
     async def add_video_segment(self) -> None:
         await self._video_rows.add_row()
+
+    @on(Button.Pressed, "#preview-add-video-segment")
+    async def preview_add_video_segment(self) -> None:
+        await self._preview_video_rows.add_row()
 
     @on(Button.Pressed, "#add-audio-segment")
     async def add_audio_segment(self) -> None:
@@ -181,6 +253,12 @@ class FormHandlersMixin:
             index = int(video_remove.group(1))
             row = self.query_one(f"#video-seg-{index}-row", VideoSegmentRow)
             await self._video_rows.remove_row_widget(row)
+            return
+        preview_remove = re.fullmatch(r"preview-video-seg-(\d+)-remove", button_id)
+        if preview_remove:
+            index = int(preview_remove.group(1))
+            row = self.query_one(f"#preview-video-seg-{index}-row", PreviewVideoSegmentRow)
+            await self._preview_video_rows.remove_row_widget(row)
             return
         audio_remove = re.fullmatch(r"audio-seg-(\d+)-remove", button_id)
         if audio_remove:
@@ -200,6 +278,15 @@ class FormHandlersMixin:
             self._browse_into_input(
                 path_id,
                 self._form.browse_start_dir(path_id),
+            )
+            return
+        preview_browse = re.fullmatch(r"preview-video-seg-(\d+)-browse", button_id)
+        if preview_browse:
+            index = int(preview_browse.group(1))
+            path_id = f"#preview-video-seg-{index}-path"
+            self._browse_into_input(
+                path_id,
+                self._preview_form.browse_start_dir(path_id),
             )
             return
         audio_browse = re.fullmatch(r"audio-seg-(\d+)-browse", button_id)
@@ -222,6 +309,16 @@ class FormHandlersMixin:
         self._sync_form_visibility()
         self._set_status("Applied settings from last run.")
 
+    @on(Button.Pressed, "#apply-preview-settings")
+    @work
+    async def apply_preview_settings_pressed(self) -> None:
+        self._clear_validation_highlights()
+        settings = self._preview_form.collect()
+        await self._form.apply_video_settings(settings)
+        self._sync_form_visibility()
+        self.query_one("#media-options-tabs", TabbedContent).active = "media-video-tab"
+        self._set_status("Applied video settings from Video Preview tab.")
+
     @on(Button.Pressed, "#quit")
     def quit_pressed(self) -> None:
         self.exit()
@@ -239,10 +336,22 @@ class FormHandlersMixin:
     def _run_job_worker(self, options) -> None:
         self._run_controller.run_job_worker(options)
 
+    @on(Button.Pressed, "#preview-run")
+    def preview_run_pressed(self) -> None:
+        settings = self._preview_controller.start_preview()
+        if settings is not None:
+            self._preview_job_worker(settings)
+
+    @work(thread=True, exclusive=True)
+    def _preview_job_worker(self, settings) -> None:
+        self._preview_controller.run_job_worker(settings)
+
     def _expand_sections_for(self, widget_ids: list[str]) -> None:
         if AUDIO_SECTION_IDS.intersection(widget_ids):
+            self.query_one("#app-tabs", TabbedContent).active = "main-tab"
             self.query_one("#media-options-tabs", TabbedContent).active = "media-audio-tab"
         if VIDEO_SECTION_IDS.intersection(widget_ids):
+            self.query_one("#app-tabs", TabbedContent).active = "main-tab"
             self.query_one("#media-options-tabs", TabbedContent).active = "media-video-tab"
             if not self._form.video_mode_is_multiple():
                 self.query_one("#video-input-tabs", TabbedContent).active = "video-single-tab"

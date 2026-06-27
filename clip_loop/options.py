@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from clip_loop.parsing import parse_resolution
@@ -27,6 +27,84 @@ class AudioSegment:
     path: Path
     trim_start_ms: int = 0
     alternate_reverse: bool = False
+
+
+@dataclass(frozen=True)
+class VideoPreviewSettings:
+    """Video-only settings for the preview tab."""
+
+    video_segments: tuple[VideoSegment, ...]
+    target_resolution: tuple[int, int] | None = None
+    fill_mode: str = "fit"
+    output_dir: Path | None = None
+
+    def to_dict(self) -> dict:
+        return {
+            "video_segments": [
+                {
+                    "path": str(segment.path),
+                    "trim_start_ms": segment.trim_start_ms,
+                    "speed_percent": segment.speed_percent,
+                    "keep_ratio": segment.keep_ratio,
+                    "crop_corner": segment.crop_corner,
+                    "alternate_reverse": segment.alternate_reverse,
+                }
+                for segment in self.video_segments
+            ],
+            "target_resolution": (
+                f"{self.target_resolution[0]}x{self.target_resolution[1]}"
+                if self.target_resolution
+                else None
+            ),
+            "fill_mode": self.fill_mode,
+            "output_dir": str(self.output_dir) if self.output_dir else None,
+            "video_input_mode": "multiple" if len(self.video_segments) > 1 else "single",
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> VideoPreviewSettings:
+        video_segments = tuple(
+            VideoSegment(
+                path=Path(item["path"]),
+                trim_start_ms=int(item.get("trim_start_ms", 0)),
+                speed_percent=float(item.get("speed_percent", 100.0)),
+                keep_ratio=(
+                    float(item["keep_ratio"])
+                    if item.get("keep_ratio") is not None
+                    else None
+                ),
+                crop_corner=item.get("crop_corner"),
+                alternate_reverse=bool(item.get("alternate_reverse", False)),
+            )
+            for item in data["video_segments"]
+        )
+        target_resolution: tuple[int, int] | None = None
+        if data.get("target_resolution"):
+            target_resolution = parse_resolution(str(data["target_resolution"]))
+        return cls(
+            video_segments=video_segments,
+            target_resolution=target_resolution,
+            fill_mode=str(data.get("fill_mode", "fit")),
+            output_dir=Path(data["output_dir"]) if data.get("output_dir") else None,
+        )
+
+    def merge_into(self, options: ClipLoopOptions) -> ClipLoopOptions:
+        """Return *options* with video fields replaced by these preview settings."""
+        return replace(
+            options,
+            video_segments=self.video_segments,
+            target_resolution=self.target_resolution,
+            fill_mode=self.fill_mode,
+        )
+
+    @classmethod
+    def from_clip_loop_options(cls, options: ClipLoopOptions) -> VideoPreviewSettings:
+        """Extract video settings from a full run configuration."""
+        return cls(
+            video_segments=options.video_segments,
+            target_resolution=options.target_resolution,
+            fill_mode=options.fill_mode,
+        )
 
 
 @dataclass(frozen=True)

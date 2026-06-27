@@ -5,7 +5,7 @@ from __future__ import annotations
 from textual.app import ComposeResult
 from textual.widgets import Button, Checkbox, Input, Select
 
-from clip_loop.tui.constants import (
+from clip_loop.tui.constants.presets import (
     CROP_CORNER_PRESETS,
     KEEP_RATIO_PRESETS,
     MS_PRESETS,

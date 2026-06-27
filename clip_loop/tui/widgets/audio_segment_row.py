@@ -5,7 +5,7 @@ from __future__ import annotations
 from textual.app import ComposeResult
 from textual.widgets import Button, Checkbox, Input, Select
 
-from clip_loop.tui.constants import MS_PRESETS
+from clip_loop.tui.constants.presets import MS_PRESETS
 from clip_loop.tui.widgets.collapsible_segment_row import CollapsibleSegmentRow
 from clip_loop.tui.widgets.field_label import FieldLabel
 from clip_loop.tui.widgets.field_row import FieldRow

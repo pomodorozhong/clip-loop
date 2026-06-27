@@ -38,9 +38,11 @@ def is_resolution_enabled(select: Select[str]) -> bool:
 
 
 def try_parse_resolution(
-    select: Select[str], custom: Input
+    select: Select[str], custom: Input, *, id_prefix: str = ""
 ) -> tuple[tuple[int, int] | None, str | None]:
     resolution_is_custom = select.value == "custom"
+    preset_id = f"#{id_prefix}-resolution-preset" if id_prefix else "#resolution-preset"
+    custom_id = f"#{id_prefix}-resolution-custom" if id_prefix else "#resolution-custom"
     try:
         value = select.value
         if value is Select.BLANK or value == "source":
@@ -48,12 +50,11 @@ def try_parse_resolution(
         if value == "custom":
             text = custom.value.strip()
             if not text:
-                return None, "#resolution-custom"
+                return None, custom_id
             return parse_resolution(text), None
         return parse_resolution(value), None
     except (ValueError, argparse.ArgumentTypeError):
-        widget_id = "#resolution-custom" if resolution_is_custom else "#resolution-preset"
-        return None, widget_id
+        return None, custom_id if resolution_is_custom else preset_id
 
 
 def parse_resolution_field(select: Select[str], custom: Input) -> tuple[int, int] | None:

@@ -10,7 +10,7 @@ from textual.widgets import Input, Select
 from clip_loop.errors import ClipLoopError
 from clip_loop.validation import validate_clip_loop_options
 
-from clip_loop.tui.constants import widget_for_field
+from clip_loop.tui.constants.main_form import widget_for_field
 from clip_loop.tui.fields import (
     is_crop_enabled,
     ms_from_select,

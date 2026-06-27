@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from clip_loop.errors import ClipLoopError
 from clip_loop.media import validate_crop_geometry
-from clip_loop.options import AudioSegment, ClipLoopOptions, VideoSegment
+from clip_loop.options import (
+    AudioSegment,
+    ClipLoopOptions,
+    VideoPreviewSettings,
+    VideoSegment,
+)
 from clip_loop.parsing import FILL_MODES
 
 
@@ -63,6 +68,27 @@ def validate_audio_segment(segment: AudioSegment, *, index: int = 0) -> None:
             "Audio trim start must be non-negative.",
             field=_audio_field("trim_start_ms", index),
             segment_index=index,
+        )
+
+
+def validate_video_preview_settings(settings: VideoPreviewSettings) -> None:
+    """Validate preview-tab settings before exporting clips."""
+    if not settings.video_segments:
+        raise ClipLoopError(
+            "At least one video segment is required.",
+            field="video_segments",
+        )
+    for index, segment in enumerate(settings.video_segments):
+        validate_video_segment(segment, index=index)
+    if settings.fill_mode not in FILL_MODES:
+        raise ClipLoopError(
+            f"Fill mode must be one of: {', '.join(sorted(FILL_MODES))}.",
+            field="fill_mode",
+        )
+    if settings.target_resolution is None and settings.fill_mode != "fit":
+        raise ClipLoopError(
+            "Fill mode requires a target resolution.",
+            field="fill_mode",
         )
 
 

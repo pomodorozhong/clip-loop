@@ -7,7 +7,7 @@ from typing import Protocol
 
 from textual.widgets import Checkbox, Input, Select, TabbedContent
 
-from clip_loop.options import AudioSegment, ClipLoopOptions, VideoSegment
+from clip_loop.options import AudioSegment, ClipLoopOptions, VideoPreviewSettings, VideoSegment
 from clip_loop.parsing import parse_crop_corner, parse_duration
 from clip_loop.tui.fields import (
     is_crop_enabled,
@@ -19,7 +19,7 @@ from clip_loop.tui.fields import (
     parse_resolution_field,
     parse_speed,
 )
-from clip_loop.tui.constants import DURATION_PRESETS, RESOLUTION_PRESETS
+from clip_loop.tui.constants.presets import DURATION_PRESETS, RESOLUTION_PRESETS
 from clip_loop.tui.segments import (
     AudioSegmentRows,
     VideoSegmentRows,
@@ -256,6 +256,27 @@ class ClipLoopForm:
         self._set_ms_field("gap-preset", "gap-custom", options.audio_gap_ms)
         self._set_ms_field("seam-fade-preset", "seam-fade-custom", options.audio_seam_fade_ms)
         self._set_resolution(options.target_resolution, options.fill_mode)
+
+    async def apply_video_settings(self, settings: VideoPreviewSettings) -> None:
+        """Populate only video-related fields from preview settings."""
+        video_multiple = len(settings.video_segments) > 1
+
+        video_tabs = self._app.query_one("#video-input-tabs", TabbedContent)
+        video_tabs.active = "video-multiple-tab" if video_multiple else "video-single-tab"
+
+        if video_multiple:
+            await self.video_rows.apply_segments(list(settings.video_segments))
+        else:
+            segment = settings.video_segments[0]
+            self._app.query_one("#input-path", Input).value = str(segment.path)
+            self._set_ms_field("trim-preset", "trim-custom", segment.trim_start_ms)
+            self._set_speed(segment.speed_percent)
+            self._set_keep_ratio(segment.keep_ratio, segment.crop_corner)
+            self._app.query_one("#alternate-reverse", Checkbox).value = (
+                segment.alternate_reverse
+            )
+
+        self._set_resolution(settings.target_resolution, settings.fill_mode)
 
     def _set_resolution(
         self,

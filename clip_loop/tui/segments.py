@@ -11,7 +11,7 @@ from textual.widgets import Button, Checkbox, Input, Select
 
 from clip_loop.options import AudioSegment, VideoSegment
 from clip_loop.parsing import parse_crop_corner
-from clip_loop.tui.constants import KEEP_RATIO_PRESETS, MS_PRESETS, SPEED_PRESETS
+from clip_loop.tui.constants.presets import KEEP_RATIO_PRESETS, MS_PRESETS, SPEED_PRESETS
 from clip_loop.tui.fields import (
     is_crop_enabled,
     ms_from_select,
@@ -19,6 +19,7 @@ from clip_loop.tui.fields import (
     try_parse_speed,
 )
 from clip_loop.tui.widgets.audio_segment_row import AudioSegmentRow
+from clip_loop.tui.widgets.preview_video_segment_row import PreviewVideoSegmentRow
 from clip_loop.tui.widgets.video_segment_row import VideoSegmentRow
 
 RowT = TypeVar("RowT", bound=Widget)
@@ -99,7 +100,7 @@ class VideoSegmentRows(SegmentRowsManager[VideoSegmentRow, VideoSegment]):
     def read_segments(self) -> list[VideoSegment]:
         segments: list[VideoSegment] = []
         for row in self._rows():
-            prefix = f"video-seg-{row.index}"
+            prefix = f"{row.ROW_PREFIX}-{row.index}"
             path_text = row.query_one(f"#{prefix}-path", Input).value.strip()
             if not path_text:
                 continue
@@ -145,7 +146,7 @@ class VideoSegmentRows(SegmentRowsManager[VideoSegmentRow, VideoSegment]):
         for segment in segments:
             await self.add_row()
             row = self._rows()[-1]
-            prefix = f"video-seg-{row.index}"
+            prefix = f"{row.ROW_PREFIX}-{row.index}"
             row.query_one(f"#{prefix}-path", Input).value = str(segment.path)
             set_ms_field(row, f"#{prefix}-trim-preset", f"#{prefix}-trim-custom", segment.trim_start_ms)
             set_speed_field(row, f"#{prefix}-speed-preset", f"#{prefix}-speed-custom", segment.speed_percent)
@@ -160,6 +161,11 @@ class VideoSegmentRows(SegmentRowsManager[VideoSegmentRow, VideoSegment]):
             row.query_one(f"#{prefix}-alternate-reverse", Checkbox).value = (
                 segment.alternate_reverse
             )
+
+
+class PreviewVideoSegmentRows(VideoSegmentRows):
+    LIST_ID = "#preview-video-segments-list"
+    ROW_CLASS = PreviewVideoSegmentRow
 
 
 class AudioSegmentRows(SegmentRowsManager[AudioSegmentRow, AudioSegment]):
@@ -275,7 +281,7 @@ def segment_row_ancestor(widget: Widget | None, row_type: type) -> Widget | None
 
 
 def sync_video_row_crop(row: VideoSegmentRow) -> None:
-    prefix = f"video-seg-{row.index}"
+    prefix = f"{row.ROW_PREFIX}-{row.index}"
     select = row.query_one(f"#{prefix}-keep-ratio-preset", Select)
     enabled = is_crop_enabled(select)
     custom = row.query_one(f"#{prefix}-keep-ratio-custom", Input)
