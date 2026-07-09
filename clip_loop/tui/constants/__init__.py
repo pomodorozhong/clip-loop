@@ -9,6 +9,7 @@ from clip_loop.tui.constants.presets import (
     MS_PRESETS,
     RESOLUTION_PRESETS,
     SPEED_PRESETS,
+    VIDEO_ORDER_PRESETS,
 )
 from clip_loop.tui.constants.styling import INVALID_CLASS
 from clip_loop.tui.constants.widget_ids import (
@@ -31,5 +32,6 @@ __all__ = [
     "RESOLUTION_PRESETS",
     "SPEED_PRESETS",
     "VIDEO_SECTION_IDS",
+    "VIDEO_ORDER_PRESETS",
     "widget_for_field",
 ]

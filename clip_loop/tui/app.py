@@ -160,6 +160,7 @@ class ClipLoopApp(FormHandlersMixin, App[None]):
         self._form.sync_crop_options()
         self._form.sync_resolution_options()
         self._form.sync_audio_options()
+        self._form.sync_random_seed_options()
         self._form.sync_custom_visibility("duration-preset", "duration-custom")
         self._form.sync_custom_visibility("trim-preset", "trim-custom")
         self._form.sync_custom_visibility("speed-preset", "speed-custom")

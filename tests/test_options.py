@@ -35,6 +35,8 @@ def _sample_options(tmp_path: Path) -> ClipLoopOptions:
         audio_seam_fade_ms=30,
         target_resolution=(1920, 1080),
         fill_mode="fill",
+        video_order_mode="random_no_consecutive",
+        random_seed=123,
     )
 
 

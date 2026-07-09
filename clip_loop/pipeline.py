@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import random
 import shutil
 import subprocess
 import tempfile
@@ -24,6 +25,57 @@ from clip_loop.ffmpeg import (
 )
 from clip_loop.options import ClipLoopOptions
 from clip_loop.validation import validate_clip_loop_options
+
+
+def _randomized_clip_indices(
+    *,
+    segment_count: int,
+    mode: str,
+    sample_size: int,
+    seed: int | None,
+) -> list[int]:
+    """Build a clip index sequence for preview/join order."""
+    if segment_count <= 0:
+        return []
+    if mode == "none":
+        return list(range(segment_count))
+
+    rng = random.Random(seed)
+    if mode == "random":
+        return [rng.randrange(segment_count) for _ in range(sample_size)]
+    if mode == "random_no_consecutive":
+        if segment_count == 1:
+            return [0] * sample_size
+        chosen: list[int] = []
+        for _ in range(sample_size):
+            next_idx = rng.randrange(segment_count)
+            if chosen and next_idx == chosen[-1]:
+                choices = [i for i in range(segment_count) if i != chosen[-1]]
+                next_idx = rng.choice(choices)
+            chosen.append(next_idx)
+        return chosen
+    raise ValueError(f"Unknown video order mode: {mode}")
+
+
+def _ordered_video_sources(
+    videos: list[Path],
+    options: ClipLoopOptions,
+    *,
+    sample_size: int = 10,
+) -> tuple[list[Path], list[int]]:
+    """Return ordered videos and source segment indexes."""
+    if not videos:
+        return [], []
+    if options.video_order_mode == "none":
+        indexes = list(range(len(videos)))
+    else:
+        indexes = _randomized_clip_indices(
+            segment_count=len(videos),
+            mode=options.video_order_mode,
+            sample_size=sample_size,
+            seed=options.random_seed,
+        )
+    return [videos[index] for index in indexes], indexes
 
 
 def loop_video_with_optional_audio(
@@ -89,8 +141,9 @@ def _resolve_sources(options: ClipLoopOptions) -> tuple[Path, Path | None, list[
     video_suffix = options.video_segments[0].path.suffix or ".mp4"
     processed_videos, temps = _preprocess_video_segments(options)
 
-    if len(processed_videos) == 1:
-        source_video = processed_videos[0]
+    ordered_videos, _ = _ordered_video_sources(processed_videos, options)
+    if len(ordered_videos) == 1:
+        source_video = ordered_videos[0]
     else:
         fd, tmp_name = tempfile.mkstemp(
             suffix=video_suffix,
@@ -100,7 +153,7 @@ def _resolve_sources(options: ClipLoopOptions) -> tuple[Path, Path | None, list[
         joined_video = Path(tmp_name)
         temps.append(joined_video)
         concat_video_files(
-            processed_videos,
+            ordered_videos,
             joined_video,
             uniform_size=options.target_resolution,
         )
@@ -132,7 +185,7 @@ def export_preview_video_clips(
     *,
     base_output_path: Path | None = None,
 ) -> tuple[Path, list[Path]]:
-    """Export post-processed per-segment clips into a preview folder."""
+    """Export preview clips or a combined random-order preview video."""
     validate_clip_loop_options(options)
 
     preview_target = base_output_path or options.preview_output_path or options.output_path
@@ -147,12 +200,29 @@ def export_preview_video_clips(
     output_paths: list[Path] = []
     try:
         processed_videos, preprocess_temps = _preprocess_video_segments(options)
-        for index, processed in enumerate(processed_videos, start=1):
-            suffix = processed.suffix or options.video_segments[index - 1].path.suffix or ".mp4"
-            name = f"{index:02d}_{options.video_segments[index - 1].path.stem}{suffix}"
-            destination = preview_dir / name
-            shutil.copy2(processed, destination)
-            output_paths.append(destination)
+        ordered_videos, source_indexes = _ordered_video_sources(processed_videos, options)
+        if options.video_order_mode == "none":
+            for index, processed in enumerate(ordered_videos, start=1):
+                source_segment = options.video_segments[source_indexes[index - 1]]
+                suffix = processed.suffix or source_segment.path.suffix or ".mp4"
+                name = f"{index:02d}_{source_segment.path.stem}{suffix}"
+                destination = preview_dir / name
+                shutil.copy2(processed, destination)
+                output_paths.append(destination)
+        else:
+            suffix = ordered_videos[0].suffix or ".mp4"
+            combined_path = unique_output_path(
+                preview_dir / f"random_preview_10clips{suffix}"
+            )
+            if len(ordered_videos) == 1:
+                shutil.copy2(ordered_videos[0], combined_path)
+            else:
+                concat_video_files(
+                    ordered_videos,
+                    combined_path,
+                    uniform_size=options.target_resolution,
+                )
+            output_paths.append(combined_path)
     except subprocess.CalledProcessError as exc:
         raise ClipLoopError("ffmpeg failed while creating preview clips.") from exc
     finally:

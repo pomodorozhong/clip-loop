@@ -7,6 +7,8 @@ from pathlib import Path
 
 from clip_loop.parsing import parse_resolution
 
+VIDEO_ORDER_MODES = ("none", "random", "random_no_consecutive")
+
 
 @dataclass(frozen=True)
 class VideoSegment:
@@ -42,6 +44,8 @@ class ClipLoopOptions:
     audio_seam_fade_ms: int = 0
     target_resolution: tuple[int, int] | None = None
     fill_mode: str = "fit"
+    video_order_mode: str = "none"
+    random_seed: int | None = None
     preview_output_path: Path | None = None
 
     @property
@@ -123,6 +127,8 @@ class ClipLoopOptions:
                 else None
             ),
             "fill_mode": self.fill_mode,
+            "video_order_mode": self.video_order_mode,
+            "random_seed": self.random_seed,
             "preview_output_path": (
                 str(self.preview_output_path) if self.preview_output_path else None
             ),
@@ -194,6 +200,12 @@ class ClipLoopOptions:
             audio_seam_fade_ms=int(data.get("audio_seam_fade_ms", 0)),
             target_resolution=target_resolution,
             fill_mode=str(data.get("fill_mode", "fit")),
+            video_order_mode=str(data.get("video_order_mode", "none")),
+            random_seed=(
+                int(data["random_seed"])
+                if data.get("random_seed") is not None
+                else None
+            ),
             preview_output_path=(
                 Path(data["preview_output_path"])
                 if data.get("preview_output_path")

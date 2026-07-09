@@ -78,6 +78,14 @@ class ClipLoopFormValidator:
                 highlights.append(widget_id)
                 errors.append(f"Invalid {label} value.")
 
+        seed_text = app.query_one("#random-seed", Input).value.strip()
+        if seed_text:
+            try:
+                int(seed_text)
+            except ValueError:
+                highlights.append("#random-seed")
+                errors.append("Random seed must be an integer.")
+
         if video_multiple:
             if not self._form.video_rows.read_segments():
                 highlights.append("#video-segments-list")

@@ -55,3 +55,9 @@ FILL_MODE_PRESETS: tuple[tuple[str, str], ...] = (
     ("Fit (--fit, letterbox)", "fit"),
     ("Fill (--fill, crop)", "fill"),
 )
+
+VIDEO_ORDER_PRESETS: tuple[tuple[str, str], ...] = (
+    ("No random (default)", "none"),
+    ("True random", "random"),
+    ("Random (no consecutive same clip)", "random_no_consecutive"),
+)

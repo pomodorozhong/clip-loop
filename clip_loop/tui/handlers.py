@@ -125,6 +125,10 @@ class FormHandlersMixin:
     def seam_fade_preset_changed(self) -> None:
         self._form.sync_custom_visibility("seam-fade-preset", "seam-fade-custom")
 
+    @on(Select.Changed, "#video-order-mode")
+    def video_order_mode_changed(self) -> None:
+        self._form.sync_random_seed_options()
+
     @on(Select.Changed)
     def segment_select_changed(self, event: Select.Changed) -> None:
         select_id = event.select.id or ""
@@ -253,7 +257,7 @@ class FormHandlersMixin:
             return
         self.call_from_thread(
             self._set_status,
-            f"Created {len(outputs)} preview clip(s) in {preview_dir}",
+            f"Created {len(outputs)} preview output file(s) in {preview_dir}",
         )
 
     def _default_preview_path(self) -> Path:

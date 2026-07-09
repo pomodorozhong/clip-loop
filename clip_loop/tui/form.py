@@ -132,6 +132,10 @@ class ClipLoopForm:
                 self._app.query_one("#resolution-custom", Input),
             ),
             fill_mode=parse_fill_mode(self._app.query_one("#fill-mode", Select)),
+            video_order_mode=str(
+                self._app.query_one("#video-order-mode", Select).value or "none"
+            ),
+            random_seed=self._parse_random_seed(),
         )
 
     def duration_is_custom(self) -> bool:
@@ -207,6 +211,14 @@ class ClipLoopForm:
         if has_audio:
             self._app.query_one("#media-options-tabs", TabbedContent).active = "media-audio-tab"
 
+    def sync_random_seed_options(self) -> None:
+        mode = str(self._app.query_one("#video-order-mode", Select).value or "none")
+        seed_input = self._app.query_one("#random-seed", Input)
+        enabled = mode != "none"
+        seed_input.disabled = not enabled
+        if not enabled:
+            seed_input.value = ""
+
     async def apply(self, options: ClipLoopOptions) -> None:
         """Populate the form from a :class:`ClipLoopOptions` instance."""
         video_multiple = len(options.video_segments) > 1
@@ -256,6 +268,11 @@ class ClipLoopForm:
         self._set_ms_field("gap-preset", "gap-custom", options.audio_gap_ms)
         self._set_ms_field("seam-fade-preset", "seam-fade-custom", options.audio_seam_fade_ms)
         self._set_resolution(options.target_resolution, options.fill_mode)
+        self._app.query_one("#video-order-mode", Select).value = options.video_order_mode
+        self._app.query_one("#random-seed", Input).value = (
+            str(options.random_seed) if options.random_seed is not None else ""
+        )
+        self.sync_random_seed_options()
 
     def _set_resolution(
         self,
@@ -315,6 +332,12 @@ class ClipLoopForm:
             keep_ratio,
             crop_corner,
         )
+
+    def _parse_random_seed(self) -> int | None:
+        text = self._app.query_one("#random-seed", Input).value.strip()
+        if not text:
+            return None
+        return int(text)
 
 
 def _format_duration(duration: float) -> str:

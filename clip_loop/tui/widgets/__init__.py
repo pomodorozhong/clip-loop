@@ -25,6 +25,7 @@ from clip_loop.tui.widgets.single_audio_input_fields import SingleAudioInputFiel
 from clip_loop.tui.widgets.single_video_input_fields import SingleVideoInputFields
 from clip_loop.tui.widgets.speed_fields import SpeedFields
 from clip_loop.tui.widgets.video_input_section import VideoInputSection
+from clip_loop.tui.widgets.video_order_fields import VideoOrderFields
 from clip_loop.tui.widgets.video_segment_row import VideoSegmentRow
 
 __all__ = [
@@ -55,5 +56,6 @@ __all__ = [
     "SingleVideoInputFields",
     "SpeedFields",
     "VideoInputSection",
+    "VideoOrderFields",
     "VideoSegmentRow",
 ]

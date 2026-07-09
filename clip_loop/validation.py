@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from clip_loop.errors import ClipLoopError
 from clip_loop.media import validate_crop_geometry
-from clip_loop.options import AudioSegment, ClipLoopOptions, VideoSegment
+from clip_loop.options import (
+    VIDEO_ORDER_MODES,
+    AudioSegment,
+    ClipLoopOptions,
+    VideoSegment,
+)
 from clip_loop.parsing import FILL_MODES
 
 
@@ -133,4 +138,14 @@ def validate_clip_loop_options(
         raise ClipLoopError(
             "Fill mode requires a target resolution.",
             field="fill_mode",
+        )
+    if options.video_order_mode not in VIDEO_ORDER_MODES:
+        raise ClipLoopError(
+            f"Video order mode must be one of: {', '.join(VIDEO_ORDER_MODES)}.",
+            field="video_order_mode",
+        )
+    if options.random_seed is not None and options.video_order_mode == "none":
+        raise ClipLoopError(
+            "Random seed requires a random video order mode.",
+            field="random_seed",
         )

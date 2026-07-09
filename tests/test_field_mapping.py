@@ -63,3 +63,14 @@ def test_widget_for_field_video_segments_list() -> None:
         )
         == "#video-segments-list"
     )
+
+
+def test_widget_for_field_random_seed() -> None:
+    assert (
+        widget_for_field(
+            "random_seed",
+            video_multiple=False,
+            audio_multiple=False,
+        )
+        == "#random-seed"
+    )

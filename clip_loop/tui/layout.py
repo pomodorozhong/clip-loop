@@ -12,6 +12,7 @@ from clip_loop.tui.widgets import (
     OutputPathFields,
     ResolutionFields,
     VideoInputSection,
+    VideoOrderFields,
 )
 
 
@@ -23,6 +24,7 @@ def compose_form() -> ComposeResult:
     with TabbedContent(id="media-options-tabs"):
         with TabPane("Video", id="media-video-tab"):
             yield ResolutionFields()
+            yield VideoOrderFields()
             yield VideoInputSection()
 
         with TabPane("Audio", id="media-audio-tab"):

@@ -115,3 +115,28 @@ def test_validate_clip_loop_options_kwargs_and_instance_conflict(tmp_path: Path)
     )
     with pytest.raises(TypeError):
         validate_clip_loop_options(options, duration=20.0)
+
+
+def test_validate_clip_loop_options_seed_requires_random_mode(tmp_path: Path) -> None:
+    video = tmp_path / "video.mp4"
+    video.write_bytes(b"x")
+    options = ClipLoopOptions(
+        video_segments=(VideoSegment(path=video),),
+        duration=10.0,
+        video_order_mode="none",
+        random_seed=42,
+    )
+    with pytest.raises(ClipLoopError, match="Random seed requires"):
+        validate_clip_loop_options(options)
+
+
+def test_validate_clip_loop_options_invalid_video_order_mode(tmp_path: Path) -> None:
+    video = tmp_path / "video.mp4"
+    video.write_bytes(b"x")
+    options = ClipLoopOptions(
+        video_segments=(VideoSegment(path=video),),
+        duration=10.0,
+        video_order_mode="shuffle",
+    )
+    with pytest.raises(ClipLoopError, match="Video order mode"):
+        validate_clip_loop_options(options)

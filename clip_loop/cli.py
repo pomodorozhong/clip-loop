@@ -88,6 +88,20 @@ def _add_loop_arguments(p: argparse.ArgumentParser) -> None:
         ),
     )
     p.add_argument(
+        "--video-order-mode",
+        choices=("none", "random", "random_no_consecutive"),
+        default="none",
+        help=(
+            "Video clip order mode: none (default), random, or random_no_consecutive."
+        ),
+    )
+    p.add_argument(
+        "--random-seed",
+        type=int,
+        metavar="N",
+        help="Seed for deterministic random clip order (requires random mode).",
+    )
+    p.add_argument(
         "--audio-crossfade-ms",
         type=int,
         default=0,
@@ -212,6 +226,8 @@ def _namespace_to_options(args: Any, segments: ParsedSegments) -> ClipLoopOption
         audio_seam_fade_ms=args.audio_seam_fade_ms,
         target_resolution=args.resolution,
         fill_mode=fill_mode,
+        video_order_mode=args.video_order_mode,
+        random_seed=args.random_seed,
     )
 
 

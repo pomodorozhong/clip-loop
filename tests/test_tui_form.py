@@ -38,6 +38,8 @@ def _single_mode_host(video_path: Path) -> FakeWidgetHost:
             "resolution-preset": FakeSelect(value="source"),
             "resolution-custom": FakeInput(),
             "fill-mode": FakeSelect(value="fit"),
+            "video-order-mode": FakeSelect(value="none"),
+            "random-seed": FakeInput(),
             "video-segments-list": FakeWidgetHost({}),
             "audio-segments-list": FakeWidgetHost({}),
         }
@@ -55,6 +57,8 @@ def test_clip_loop_form_collect_single_mode(tmp_path: Path) -> None:
     assert options.output_path is None
     assert len(options.video_segments) == 1
     assert options.audio_segments == ()
+    assert options.video_order_mode == "none"
+    assert options.random_seed is None
 
 
 def test_clip_loop_form_duration_is_custom() -> None:
