@@ -136,6 +136,10 @@ class ClipLoopForm:
                 self._app.query_one("#video-order-mode", Select).value or "none"
             ),
             random_seed=self._parse_random_seed(),
+            audio_order_mode=str(
+                self._app.query_one("#audio-order-mode", Select).value or "none"
+            ),
+            audio_random_seed=self._parse_audio_random_seed(),
         )
 
     def duration_is_custom(self) -> bool:
@@ -219,6 +223,14 @@ class ClipLoopForm:
         if not enabled:
             seed_input.value = ""
 
+    def sync_audio_random_seed_options(self) -> None:
+        mode = str(self._app.query_one("#audio-order-mode", Select).value or "none")
+        seed_input = self._app.query_one("#audio-random-seed", Input)
+        enabled = mode != "none"
+        seed_input.disabled = not enabled
+        if not enabled:
+            seed_input.value = ""
+
     async def apply(self, options: ClipLoopOptions) -> None:
         """Populate the form from a :class:`ClipLoopOptions` instance."""
         video_multiple = len(options.video_segments) > 1
@@ -273,6 +285,13 @@ class ClipLoopForm:
             str(options.random_seed) if options.random_seed is not None else ""
         )
         self.sync_random_seed_options()
+        self._app.query_one("#audio-order-mode", Select).value = options.audio_order_mode
+        self._app.query_one("#audio-random-seed", Input).value = (
+            str(options.audio_random_seed)
+            if options.audio_random_seed is not None
+            else ""
+        )
+        self.sync_audio_random_seed_options()
 
     def _set_resolution(
         self,
@@ -335,6 +354,12 @@ class ClipLoopForm:
 
     def _parse_random_seed(self) -> int | None:
         text = self._app.query_one("#random-seed", Input).value.strip()
+        if not text:
+            return None
+        return int(text)
+
+    def _parse_audio_random_seed(self) -> int | None:
+        text = self._app.query_one("#audio-random-seed", Input).value.strip()
         if not text:
             return None
         return int(text)

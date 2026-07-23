@@ -8,6 +8,7 @@ from pathlib import Path
 from clip_loop.parsing import parse_resolution
 
 VIDEO_ORDER_MODES = ("none", "random", "random_no_consecutive")
+AUDIO_ORDER_MODES = VIDEO_ORDER_MODES
 
 
 @dataclass(frozen=True)
@@ -46,6 +47,8 @@ class ClipLoopOptions:
     fill_mode: str = "fit"
     video_order_mode: str = "none"
     random_seed: int | None = None
+    audio_order_mode: str = "none"
+    audio_random_seed: int | None = None
     preview_output_path: Path | None = None
 
     @property
@@ -129,6 +132,8 @@ class ClipLoopOptions:
             "fill_mode": self.fill_mode,
             "video_order_mode": self.video_order_mode,
             "random_seed": self.random_seed,
+            "audio_order_mode": self.audio_order_mode,
+            "audio_random_seed": self.audio_random_seed,
             "preview_output_path": (
                 str(self.preview_output_path) if self.preview_output_path else None
             ),
@@ -204,6 +209,12 @@ class ClipLoopOptions:
             random_seed=(
                 int(data["random_seed"])
                 if data.get("random_seed") is not None
+                else None
+            ),
+            audio_order_mode=str(data.get("audio_order_mode", "none")),
+            audio_random_seed=(
+                int(data["audio_random_seed"])
+                if data.get("audio_random_seed") is not None
                 else None
             ),
             preview_output_path=(

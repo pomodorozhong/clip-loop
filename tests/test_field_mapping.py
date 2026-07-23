@@ -74,3 +74,14 @@ def test_widget_for_field_random_seed() -> None:
         )
         == "#random-seed"
     )
+
+
+def test_widget_for_field_audio_random_seed() -> None:
+    assert (
+        widget_for_field(
+            "audio_random_seed",
+            video_multiple=False,
+            audio_multiple=False,
+        )
+        == "#audio-random-seed"
+    )

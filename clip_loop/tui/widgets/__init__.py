@@ -2,6 +2,7 @@
 
 from clip_loop.tui.widgets.audio_input_section import AudioInputSection
 from clip_loop.tui.widgets.audio_options_fields import AudioOptionsFields
+from clip_loop.tui.widgets.audio_order_fields import AudioOrderFields
 from clip_loop.tui.widgets.audio_segment_row import AudioSegmentRow
 from clip_loop.tui.widgets.collapsible_segment_row import CollapsibleSegmentRow
 from clip_loop.tui.widgets.crop_fields import CropFields
@@ -32,6 +33,7 @@ from clip_loop.tui.widgets.video_segment_row import VideoSegmentRow
 __all__ = [
     "AudioInputSection",
     "AudioOptionsFields",
+    "AudioOrderFields",
     "AudioSegmentRow",
     "CollapsibleSegmentRow",
     "CropFields",

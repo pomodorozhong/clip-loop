@@ -130,6 +130,10 @@ class FormHandlersMixin:
     def video_order_mode_changed(self) -> None:
         self._form.sync_random_seed_options()
 
+    @on(Select.Changed, "#audio-order-mode")
+    def audio_order_mode_changed(self) -> None:
+        self._form.sync_audio_random_seed_options()
+
     @on(Select.Changed)
     def segment_select_changed(self, event: Select.Changed) -> None:
         select_id = event.select.id or ""

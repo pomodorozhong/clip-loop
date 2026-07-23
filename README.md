@@ -35,7 +35,9 @@ clip-loop [-h] [--tui] [-d DURATION] [-o PATH] [--alternate-reverse] [--trim-sta
           [--speed PERCENT] [--keep-ratio RATIO] [--corner CORNER]
           [--video PATH] [--video-trim-start-ms N] [--video-speed PERCENT]
           [--video-keep-ratio RATIO] [--video-corner CORNER] [--video-alternate-reverse]
+          [--video-order-mode MODE] [--random-seed N]
           [--audio PATH] [--audio-trim-start-ms N] [--audio-alternate-reverse]
+          [--audio-order-mode MODE] [--audio-random-seed N]
           [--audio-crossfade-ms N] [--audio-gap-ms N] [--audio-seam-fade-ms N]
           [input]
 ```
@@ -56,9 +58,13 @@ clip-loop [-h] [--tui] [-d DURATION] [-o PATH] [--alternate-reverse] [--trim-sta
 | `--video-keep-ratio RATIO` | Crop ratio for the current `--video` clip (requires `--video-corner`). |
 | `--video-corner CORNER` | Crop corner for the current `--video` clip. |
 | `--video-alternate-reverse` | Ping-pong the current `--video` clip before join. |
+| `--video-order-mode MODE` | Video clip join order: `none` (default), `random`, or `random_no_consecutive`. |
+| `--random-seed N` | Seed for deterministic random video clip order (requires a random video order mode). |
 | `--audio PATH` | Add an external audio clip to join (repeatable). Replaces video audio after join. |
 | `--audio-trim-start-ms N` | Trim start for the current `--audio` clip. |
 | `--audio-alternate-reverse` | Ping-pong the current `--audio` clip before join. |
+| `--audio-order-mode MODE` | Audio clip join order: `none` (default), `random`, or `random_no_consecutive`. |
+| `--audio-random-seed N` | Seed for deterministic random audio clip order (requires a random audio order mode). |
 | `--audio-crossfade-ms N` | Crossfade loop seams on the joined external audio by **N** ms (`0` disables). |
 | `--audio-gap-ms N` | Silence between loop iterations on the joined external audio (`0` disables). |
 | `--audio-seam-fade-ms N` | Fade in/out at loop seams on the joined external audio (`0` disables). |
@@ -105,7 +111,7 @@ After `uv sync`, you can also activate `.venv` and run `clip-loop` directly.
 
 **External audio:** When `--audio` is provided, joined audio replaces the video's audio track. Loop-time seam options (`--audio-crossfade-ms`, `--audio-gap-ms`, `--audio-seam-fade-ms`) apply to the joined external audio.
 
-**Multi-clip join:** Unlike codecs or resolutions are normalized with a single re-encode before looping.
+**Multi-clip join:** Unlike codecs or resolutions are normalized with a single re-encode before looping. With `random` / `random_no_consecutive` order modes, video and audio each sample a sequence of clips (default 10) before join; optional seeds make that order deterministic.
 
 ## Development
 

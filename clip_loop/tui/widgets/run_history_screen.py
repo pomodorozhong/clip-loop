@@ -138,6 +138,7 @@ class RunHistoryScreen(ModalScreen[ClipLoopOptions | None]):
             f"audios: {audio_count}\n"
             f"resolution: {resolution}\n"
             f"video order: {options.video_order_mode}\n"
+            f"audio order: {options.audio_order_mode}\n"
             f"input: {input_display}\n"
             f"output: {output_display}"
         )

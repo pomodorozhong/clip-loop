@@ -8,6 +8,7 @@ from textual.widgets import TabbedContent, TabPane
 from clip_loop.tui.widgets import (
     AudioInputSection,
     AudioOptionsFields,
+    AudioOrderFields,
     DurationFields,
     OutputPathFields,
     ResolutionFields,
@@ -29,4 +30,5 @@ def compose_form() -> ComposeResult:
 
         with TabPane("Audio", id="media-audio-tab"):
             yield AudioOptionsFields()
+            yield AudioOrderFields()
             yield AudioInputSection()

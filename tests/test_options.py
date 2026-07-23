@@ -37,6 +37,8 @@ def _sample_options(tmp_path: Path) -> ClipLoopOptions:
         fill_mode="fill",
         video_order_mode="random_no_consecutive",
         random_seed=123,
+        audio_order_mode="random",
+        audio_random_seed=456,
     )
 
 

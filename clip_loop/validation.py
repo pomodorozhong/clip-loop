@@ -5,6 +5,7 @@ from __future__ import annotations
 from clip_loop.errors import ClipLoopError
 from clip_loop.media import validate_crop_geometry
 from clip_loop.options import (
+    AUDIO_ORDER_MODES,
     VIDEO_ORDER_MODES,
     AudioSegment,
     ClipLoopOptions,
@@ -148,4 +149,14 @@ def validate_clip_loop_options(
         raise ClipLoopError(
             "Random seed requires a random video order mode.",
             field="random_seed",
+        )
+    if options.audio_order_mode not in AUDIO_ORDER_MODES:
+        raise ClipLoopError(
+            f"Audio order mode must be one of: {', '.join(AUDIO_ORDER_MODES)}.",
+            field="audio_order_mode",
+        )
+    if options.audio_random_seed is not None and options.audio_order_mode == "none":
+        raise ClipLoopError(
+            "Audio random seed requires a random audio order mode.",
+            field="audio_random_seed",
         )

@@ -54,7 +54,7 @@ def _randomized_clip_indices(
                 next_idx = rng.choice(choices)
             chosen.append(next_idx)
         return chosen
-    raise ValueError(f"Unknown video order mode: {mode}")
+    raise ValueError(f"Unknown order mode: {mode}")
 
 
 def _ordered_video_sources(
@@ -76,6 +76,27 @@ def _ordered_video_sources(
             seed=options.random_seed,
         )
     return [videos[index] for index in indexes], indexes
+
+
+def _ordered_audio_sources(
+    audios: list[Path],
+    options: ClipLoopOptions,
+    *,
+    sample_size: int = 10,
+) -> tuple[list[Path], list[int]]:
+    """Return ordered audios and source segment indexes."""
+    if not audios:
+        return [], []
+    if options.audio_order_mode == "none":
+        indexes = list(range(len(audios)))
+    else:
+        indexes = _randomized_clip_indices(
+            segment_count=len(audios),
+            mode=options.audio_order_mode,
+            sample_size=sample_size,
+            seed=options.audio_random_seed,
+        )
+    return [audios[index] for index in indexes], indexes
 
 
 def loop_video_with_optional_audio(
@@ -167,14 +188,15 @@ def _resolve_sources(options: ClipLoopOptions) -> tuple[Path, Path | None, list[
             processed_audio.append(path)
             temps.extend(segment_temps)
 
-        if len(processed_audio) == 1:
-            external_audio = processed_audio[0]
+        ordered_audio, _ = _ordered_audio_sources(processed_audio, options)
+        if len(ordered_audio) == 1:
+            external_audio = ordered_audio[0]
         else:
             fd, tmp_name = tempfile.mkstemp(suffix=".m4a", prefix="clip_loop_joined_audio_")
             os.close(fd)
             joined_audio = Path(tmp_name)
             temps.append(joined_audio)
-            concat_audio_files(processed_audio, joined_audio)
+            concat_audio_files(ordered_audio, joined_audio)
             external_audio = joined_audio
 
     return source_video, external_audio, temps

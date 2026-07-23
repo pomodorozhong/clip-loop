@@ -23,6 +23,8 @@ def test_build_parser_defaults() -> None:
     assert args.trim_start_ms == 0
     assert args.video_order_mode == "none"
     assert args.random_seed is None
+    assert args.audio_order_mode == "none"
+    assert args.audio_random_seed is None
 
 
 def test_namespace_to_options_positional(tmp_path: Path) -> None:
@@ -58,6 +60,25 @@ def test_namespace_to_options_random_order_with_seed(tmp_path: Path) -> None:
     options = _namespace_to_options(args, segments)
     assert options.video_order_mode == "random"
     assert options.random_seed == 123
+
+
+def test_namespace_to_options_audio_random_order_with_seed(tmp_path: Path) -> None:
+    video = tmp_path / "video.mp4"
+    video.write_bytes(b"x")
+    parser = build_parser()
+    args = parser.parse_args(
+        [
+            str(video),
+            "--audio-order-mode",
+            "random_no_consecutive",
+            "--audio-random-seed",
+            "99",
+        ]
+    )
+    segments = ParsedSegments()
+    options = _namespace_to_options(args, segments)
+    assert options.audio_order_mode == "random_no_consecutive"
+    assert options.audio_random_seed == 99
 
 
 def test_namespace_to_options_conflicting_input(tmp_path: Path) -> None:

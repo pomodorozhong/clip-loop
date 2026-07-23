@@ -140,3 +140,30 @@ def test_validate_clip_loop_options_invalid_video_order_mode(tmp_path: Path) -> 
     )
     with pytest.raises(ClipLoopError, match="Video order mode"):
         validate_clip_loop_options(options)
+
+
+def test_validate_clip_loop_options_audio_seed_requires_random_mode(
+    tmp_path: Path,
+) -> None:
+    video = tmp_path / "video.mp4"
+    video.write_bytes(b"x")
+    options = ClipLoopOptions(
+        video_segments=(VideoSegment(path=video),),
+        duration=10.0,
+        audio_order_mode="none",
+        audio_random_seed=42,
+    )
+    with pytest.raises(ClipLoopError, match="Audio random seed requires"):
+        validate_clip_loop_options(options)
+
+
+def test_validate_clip_loop_options_invalid_audio_order_mode(tmp_path: Path) -> None:
+    video = tmp_path / "video.mp4"
+    video.write_bytes(b"x")
+    options = ClipLoopOptions(
+        video_segments=(VideoSegment(path=video),),
+        duration=10.0,
+        audio_order_mode="shuffle",
+    )
+    with pytest.raises(ClipLoopError, match="Audio order mode"):
+        validate_clip_loop_options(options)

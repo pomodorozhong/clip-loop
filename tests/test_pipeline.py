@@ -10,6 +10,7 @@ import pytest
 from clip_loop.media import ffprobe_video_size
 from clip_loop.options import AudioSegment, ClipLoopOptions, VideoSegment
 from clip_loop.pipeline import (
+    _ordered_audio_sources,
     _randomized_clip_indices,
     export_preview_video_clips,
     run_clip_loop,
@@ -143,3 +144,21 @@ def test_randomized_clip_indices_no_consecutive() -> None:
     assert len(indexes) == 20
     for left, right in zip(indexes, indexes[1:]):
         assert left != right
+
+
+def test_ordered_audio_sources_random_mode(tmp_path: Path) -> None:
+    a = tmp_path / "a.m4a"
+    b = tmp_path / "b.m4a"
+    a.write_bytes(b"x")
+    b.write_bytes(b"y")
+    options = ClipLoopOptions(
+        video_segments=(VideoSegment(path=tmp_path / "v.mp4"),),
+        duration=10.0,
+        audio_order_mode="random",
+        audio_random_seed=7,
+    )
+    ordered, indexes = _ordered_audio_sources([a, b], options)
+    assert len(ordered) == 10
+    assert len(indexes) == 10
+    assert all(path in (a, b) for path in ordered)
+    assert all(index in (0, 1) for index in indexes)
