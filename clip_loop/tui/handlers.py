@@ -27,6 +27,7 @@ from clip_loop.tui.widgets import (
     AudioSegmentRow,
     FilePickScreen,
     PreviewPathScreen,
+    RunHistoryScreen,
     VideoSegmentRow,
 )
 
@@ -226,12 +227,14 @@ class FormHandlersMixin:
     @on(Button.Pressed, "#apply-last")
     @work
     async def apply_last_pressed(self) -> None:
-        if self._last_run_options is None:
+        history_entries = getattr(self, "_run_history", [])
+        selected = await self.push_screen_wait(RunHistoryScreen(history_entries))
+        if selected is None:
             return
         self._clear_validation_highlights()
-        await self._form.apply(self._last_run_options)
+        await self._form.apply(selected)
         self._sync_form_visibility()
-        self._set_status("Applied settings from last run.")
+        self._set_status("Applied settings from selected history run.")
 
     @on(Button.Pressed, "#preview-clips")
     @work
@@ -242,6 +245,7 @@ class FormHandlersMixin:
             return
         options = self._form.collect()
         options = replace(options, preview_output_path=preview_target)
+        self.record_run_history(options, run_type="preview")
         self._set_status("Creating preview clips...")
         self._preview_worker(options, preview_target)
 

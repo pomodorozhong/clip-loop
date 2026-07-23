@@ -9,7 +9,7 @@ from textual.app import App, ComposeResult
 from textual.containers import Horizontal, VerticalScroll
 from textual.widgets import Button, Footer, Header, Input, Static
 
-from clip_loop.last_run import load_last_run, save_last_run
+from clip_loop.last_run import RunHistoryEntry, RunType, append_run_history, load_run_history
 from clip_loop.options import ClipLoopOptions
 from clip_loop.pipeline import run_clip_loop
 from clip_loop.tui.constants import HIGHLIGHTABLE_IDS, INVALID_CLASS
@@ -108,7 +108,7 @@ class ClipLoopApp(FormHandlersMixin, App[None]):
             on_set_highlights=self._set_validation_highlights,
             on_expand_sections=self._expand_sections_for,
         )
-        self._last_run_options: ClipLoopOptions | None = None
+        self._run_history: list[RunHistoryEntry] = []
 
     @property
     def _video_rows(self):
@@ -143,8 +143,8 @@ class ClipLoopApp(FormHandlersMixin, App[None]):
                 self.query_one("#output-path", Input).value = str(self._initial_output)
             if self._initial_audio is not None:
                 self.query_one("#audio-path", Input).value = str(self._initial_audio)
-        self._last_run_options = load_last_run()
-        self._set_last_run_available(self._last_run_options is not None)
+        self._run_history = load_run_history()
+        self._set_last_run_available(bool(self._run_history))
         self._sync_form_visibility()
         self._progress.on_mount()
 
@@ -152,8 +152,11 @@ class ClipLoopApp(FormHandlersMixin, App[None]):
         self.query_one("#apply-last", Button).disabled = not available
 
     def _remember_last_run(self, options: ClipLoopOptions) -> None:
-        self._last_run_options = options
-        save_last_run(options)
+        self.record_run_history(options, run_type="regular")
+
+    def record_run_history(self, options: ClipLoopOptions, *, run_type: RunType) -> None:
+        append_run_history(options, run_type=run_type)
+        self._run_history = load_run_history()
         self._set_last_run_available(True)
 
     def _sync_form_visibility(self) -> None:

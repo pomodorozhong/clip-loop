@@ -19,6 +19,7 @@ from clip_loop.tui.widgets.preset_input import PresetInput
 from clip_loop.tui.widgets.preview_path_screen import PreviewPathScreen
 from clip_loop.tui.widgets.preset_select_field import PresetSelectField
 from clip_loop.tui.widgets.resolution_fields import ResolutionFields
+from clip_loop.tui.widgets.run_history_screen import RunHistoryScreen
 from clip_loop.tui.widgets.run_progress_panel import RunProgressPanel
 from clip_loop.tui.widgets.segment_add_row import SegmentAddRow
 from clip_loop.tui.widgets.single_audio_input_fields import SingleAudioInputFields
@@ -50,6 +51,7 @@ __all__ = [
     "PreviewPathScreen",
     "PresetSelectField",
     "ResolutionFields",
+    "RunHistoryScreen",
     "RunProgressPanel",
     "SegmentAddRow",
     "SingleAudioInputFields",
