@@ -107,7 +107,8 @@ def test_export_preview_video_clips(tmp_media_dir: Path, tmp_path: Path) -> None
     )
 
     preview_dir, preview_files = export_preview_video_clips(options)
-    assert preview_dir == tmp_path / "preview"
+    assert preview_dir.parent == tmp_path
+    assert preview_dir.name.startswith("preview_")
     assert len(preview_files) == 2
     assert all(path.is_file() for path in preview_files)
 
@@ -128,7 +129,8 @@ def test_export_preview_video_clips_random_mode_outputs_ten(
         random_seed=7,
     )
     preview_dir, preview_files = export_preview_video_clips(options)
-    assert preview_dir == tmp_path / "preview"
+    assert preview_dir.parent == tmp_path
+    assert preview_dir.name.startswith("preview_")
     assert len(preview_files) == 1
     assert all(path.is_file() for path in preview_files)
     assert preview_files[0].name.startswith("random_preview_10clips")

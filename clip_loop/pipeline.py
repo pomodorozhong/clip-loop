@@ -7,6 +7,7 @@ import random
 import shutil
 import subprocess
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 from clip_loop.errors import ClipLoopError
@@ -215,7 +216,8 @@ def export_preview_video_clips(
         preview_target = default_output_path(options.input_path)
 
     preview_parent = preview_target if preview_target.suffix == "" else preview_target.parent
-    preview_dir = preview_parent / "preview"
+    timestamp_suffix = datetime.now().strftime("%Y%m%d_%H%M%S")
+    preview_dir = preview_parent / f"preview_{timestamp_suffix}"
     preview_dir.mkdir(parents=True, exist_ok=True)
 
     preprocess_temps: list[Path] = []

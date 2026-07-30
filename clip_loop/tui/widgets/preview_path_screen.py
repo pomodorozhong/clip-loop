@@ -11,7 +11,7 @@ from textual.widgets import Button, Input, Label
 
 
 class PreviewPathScreen(ModalScreen[Path | None]):
-    """Prompt for a base path used to create the preview folder."""
+    """Prompt for a base path used to create the timestamped preview folder."""
 
     BINDINGS = [("escape", "dismiss", "Cancel")]
 
@@ -43,7 +43,7 @@ class PreviewPathScreen(ModalScreen[Path | None]):
     def compose(self):
         with Vertical():
             yield Label("Preview video clips", classes="preview-title")
-            yield Label("Output path (preview folder will be created here):")
+            yield Label("Output path (preview_<timestamp> folder will be created here):")
             yield Input(value=str(self._default_path), id="preview-path-input")
             yield Horizontal(
                 Button("Create preview", variant="primary", id="preview-confirm"),
