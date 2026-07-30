@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from clip_loop.options import AudioSegment
 from clip_loop.tui.form import ClipLoopForm
 from tests.conftest import FakeCheckbox, FakeInput, FakeSelect, FakeTabbedContent, FakeWidgetHost
 
@@ -73,3 +74,20 @@ def test_clip_loop_form_duration_is_custom() -> None:
     )
     form = ClipLoopForm(host)  # type: ignore[arg-type]
     assert form.duration_is_custom() is True
+
+
+def test_collect_uses_audio_multiple_when_single_tab_state_is_stale(tmp_path: Path) -> None:
+    video = tmp_path / "video.mp4"
+    audio = tmp_path / "audio.m4a"
+    video.write_bytes(b"x")
+    audio.write_bytes(b"x")
+
+    host = _single_mode_host(video)
+    host.widgets["audio-input-tabs"] = FakeTabbedContent(active="audio-single-tab")
+    host.widgets["audio-path"] = FakeInput(value="")
+
+    form = ClipLoopForm(host)  # type: ignore[arg-type]
+    form.audio_rows.read_segments = lambda: [AudioSegment(path=audio)]  # type: ignore[method-assign]
+
+    options = form.collect()
+    assert options.audio_segments == (AudioSegment(path=audio),)

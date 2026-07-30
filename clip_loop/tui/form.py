@@ -49,7 +49,19 @@ class ClipLoopForm:
 
     def audio_mode_is_multiple(self) -> bool:
         tabs = self._app.query_one("#audio-input-tabs", TabbedContent)
-        return tabs.active == "audio-multiple-tab"
+        if tabs.active == "audio-multiple-tab":
+            return True
+        # Fallback for stale tab state: when Single is active but empty while
+        # Multiple rows contain audio paths, treat the form as Multiple mode.
+        if tabs.active == "audio-single-tab":
+            single_audio = self._app.query_one("#audio-path", Input).value.strip()
+            if single_audio:
+                return False
+            try:
+                return bool(self.audio_rows.read_segments())
+            except Exception:
+                return False
+        return False
 
     def collect(self) -> ClipLoopOptions:
         output_text = self._app.query_one("#output-path", Input).value.strip()
