@@ -131,9 +131,12 @@ def test_export_preview_video_clips_random_mode_outputs_ten(
     preview_dir, preview_files = export_preview_video_clips(options)
     assert preview_dir.parent == tmp_path
     assert preview_dir.name.startswith("preview_")
-    assert len(preview_files) == 1
+    assert len(preview_files) == 3
     assert all(path.is_file() for path in preview_files)
-    assert preview_files[0].name.startswith("random_preview_10clips")
+    names = {path.name for path in preview_files}
+    assert "01_a.mp4" in names
+    assert "02_b.mp4" in names
+    assert any(name.startswith("random_preview_10clips") for name in names)
 
 
 def test_randomized_clip_indices_no_consecutive() -> None:

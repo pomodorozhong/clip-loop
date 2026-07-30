@@ -224,16 +224,17 @@ def export_preview_video_clips(
     output_paths: list[Path] = []
     try:
         processed_videos, preprocess_temps = _preprocess_video_segments(options)
-        ordered_videos, source_indexes = _ordered_video_sources(processed_videos, options)
-        if options.video_order_mode == "none":
-            for index, processed in enumerate(ordered_videos, start=1):
-                source_segment = options.video_segments[source_indexes[index - 1]]
-                suffix = processed.suffix or source_segment.path.suffix or ".mp4"
-                name = f"{index:02d}_{source_segment.path.stem}{suffix}"
-                destination = preview_dir / name
-                shutil.copy2(processed, destination)
-                output_paths.append(destination)
-        else:
+        # Always export per-segment previews so users can inspect each segment effect.
+        for index, processed in enumerate(processed_videos, start=1):
+            source_segment = options.video_segments[index - 1]
+            suffix = processed.suffix or source_segment.path.suffix or ".mp4"
+            name = f"{index:02d}_{source_segment.path.stem}{suffix}"
+            destination = preview_dir / name
+            shutil.copy2(processed, destination)
+            output_paths.append(destination)
+
+        if options.video_order_mode != "none":
+            ordered_videos, _ = _ordered_video_sources(processed_videos, options)
             suffix = ordered_videos[0].suffix or ".mp4"
             combined_path = unique_output_path(
                 preview_dir / f"random_preview_10clips{suffix}"
